@@ -20,6 +20,71 @@ See https://github.com/rust-lang/cargo/issues/8002 for more information about th
 }
 
 #[cargo_test]
+fn run_selects_the_same_graph_without_executing_a_binary() {
+    let p = project()
+        .file(
+            "Cargo.toml",
+            r#"
+            [package]
+            name = "foo"
+            version = "0.1.0"
+            edition = "2024"
+            default-run = "second"
+
+            [features]
+            extra = []
+
+            [[bin]]
+            name = "second"
+            path = "src/bin/second.rs"
+            required-features = ["extra"]
+            "#,
+        )
+        .file("src/lib.rs", "")
+        .file("src/main.rs", "fn main() { panic!(\"must not execute\"); }")
+        .file(
+            "src/bin/second.rs",
+            "fn main() { panic!(\"must not execute\"); }",
+        )
+        .file(
+            "examples/demo.rs",
+            "fn main() { panic!(\"must not execute\"); }",
+        )
+        .build();
+
+    for (run, build) in [
+        (
+            "run --features extra",
+            "build --bin second --features extra",
+        ),
+        ("run --bin foo", "build --bin foo"),
+        ("run --example demo", "build --example demo"),
+    ] {
+        let expected = p
+            .cargo(build)
+            .arg("-Zunstable-options")
+            .arg("--unit-graph")
+            .masquerade_as_nightly_cargo(&["unit-graph"])
+            .run_json();
+        let actual = p
+            .cargo(run)
+            .arg("-Zunstable-options")
+            .arg("--unit-graph")
+            .args(["--", "--application-argument"])
+            .masquerade_as_nightly_cargo(&["unit-graph"])
+            .run_json();
+        assert_eq!(actual, expected);
+        assert_eq!(actual["roots"].as_array().unwrap().len(), 1);
+    }
+
+    p.cargo("run --unit-graph -Zunstable-options")
+        .masquerade_as_nightly_cargo(&["unit-graph"])
+        .with_status(101)
+        .with_stderr_contains("[..]requires the features: `extra`[..]")
+        .run();
+}
+
+#[cargo_test]
 fn simple() {
     Package::new("a", "1.0.0")
         .dep("b", "1.0")

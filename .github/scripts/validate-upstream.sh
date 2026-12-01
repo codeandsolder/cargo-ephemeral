@@ -22,6 +22,7 @@ while IFS= read -r file; do
     src/context/mod.rs|\
     src/context/schema.rs|\
     src/ops/resolve.rs|\
+    src/ops/cargo_run.rs|\
     src/sources/git/source.rs|\
     src/sources/git/utils.rs|\
     src/sources/registry/download.rs|\
@@ -41,7 +42,8 @@ while IFS= read -r file; do
     tests/testsuite/cargo_add/target_triple/*|\
     tests/testsuite/cargo_remove/mod.rs|\
     tests/testsuite/cargo_remove/target_triple/*|\
-    tests/testsuite/registry.rs)
+    tests/testsuite/registry.rs|\
+    tests/testsuite/unit_graph.rs)
       ;;
     *)
       echo "unexpected downstream path: $file" >&2
@@ -55,6 +57,7 @@ ci/test-cargo-ephemeral-wrapper
 ci/test-cargo-ephemeral-tmpfiles-lock
 export CARGO_TEST_DISABLE_NIGHTLY=1
 cargo test --test testsuite cache_lock::
+cargo test --test testsuite unit_graph::run_selects_the_same_graph_without_executing_a_binary
 cargo test --test testsuite shared_locked_offline_sparse_resolve_uses_shared_lock
 cargo test --test testsuite shared_locked_offline_git_
 cargo test --test testsuite registry_source_can_be_ephemeral
