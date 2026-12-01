@@ -70,7 +70,7 @@ fn run_selects_the_same_graph_without_executing_a_binary() {
             .cargo(run)
             .arg("-Zunstable-options")
             .arg("--unit-graph")
-            .args(["--", "--application-argument"])
+            .args(&["--", "--application-argument"])
             .masquerade_as_nightly_cargo(&["unit-graph"])
             .run_json();
         assert_eq!(actual, expected);
