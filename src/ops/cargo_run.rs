@@ -92,6 +92,12 @@ pub fn run(
     options.build_config.single_requested_kind()?;
 
     let compile = ops::compile(ws, options)?;
+    // Unit-graph discovery emits the selected compilation units without
+    // building an executable. Preserve run's target selection and diagnostics,
+    // but do not attempt to execute a binary in this mode.
+    if options.build_config.unit_graph {
+        return Ok(());
+    }
     assert_eq!(compile.binaries.len(), 1);
     let UnitOutput {
         unit,
