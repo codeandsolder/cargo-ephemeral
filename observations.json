@@ -1,11 +1,7 @@
 {
   "source": "rust-lang/cargo:master",
-  "lastAttempt": 1796467175766,
+  "lastAttempt": 1796467178517,
   "observations": [
-    {
-      "sha": "dbaabd2d3c045323c87087dcb31f05bdef67aaad",
-      "firstObserved": 1795947575467
-    },
     {
       "sha": "e3afa4237afe1bc321f107db0a0a44a7ff7c8265",
       "firstObserved": 1796152502148
@@ -17,6 +13,10 @@
     {
       "sha": "188274cc81de4dd5659d81b0107571d337f3f584",
       "firstObserved": 1796353707737
+    },
+    {
+      "sha": "82160ddb3d24e51b8c0ba26ab0bd22412860abcc",
+      "firstObserved": 1796467178517
     }
   ]
 }
